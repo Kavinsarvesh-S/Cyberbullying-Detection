@@ -41,7 +41,13 @@ def get_ocr_reader():
 
         gpu = _env_flag("OCR_GPU", False)
         use_custom = _env_flag("USE_CUSTOM_OCR", True)
-        if use_custom:
+        custom_ready = (
+            (OCR_MODEL_DIR / "ui_small_text.pth").exists()
+            and (OCR_MODEL_DIR / "craft_mlt_25k.pth").exists()
+            and (OCR_USER_NET_DIR / "ui_small_text.py").exists()
+            and (OCR_USER_NET_DIR / "ui_small_text.yaml").exists()
+        )
+        if use_custom and custom_ready:
             _ocr_reader = easyocr.Reader(
                 lang_list=["en"],
                 gpu=gpu,

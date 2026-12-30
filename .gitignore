@@ -9,7 +9,6 @@ __pycache__/
 backups/
 bak/
 data/
-models/ocr/
 models/cyberbullying_modelv*.pkl
 models/tfidf_vectorizerv*.pkl
 .agents/
