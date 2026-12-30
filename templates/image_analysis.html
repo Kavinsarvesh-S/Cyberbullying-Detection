@@ -1,0 +1,153 @@
+{% extends "base.html" %}
+{% block title %}Screenshot OCR & Cyberbullying Detection · Cyberbullying Detector{% endblock %}
+{% block content %}
+<div class="page-intro">
+  <h1>Screenshot OCR &amp; Moderation</h1>
+  <p class="lede">Upload or drop screenshots of social media comments, chat messages, or threads. The system extracts legible text using Deep Learning OCR and classifies harassment in real-time.</p>
+
+  <div class="meta-strip">
+    <div class="meta-item">
+      <span class="meta-label">OCR Engine:</span>
+      <span class="meta-value">EasyOCR (PyTorch Scene Text)</span>
+    </div>
+    <span class="meta-divider" aria-hidden="true">•</span>
+    <div class="meta-item">
+      <span class="meta-label">Supported:</span>
+      <span class="meta-value">PNG, JPG, JPEG, WEBP (Max 10 MB)</span>
+    </div>
+    <span class="meta-divider" aria-hidden="true">•</span>
+    <div class="meta-item">
+      <span class="meta-label">Workflow:</span>
+      <span class="meta-value">OCR Extraction &rarr; Text Validation &rarr; NLP Inference</span>
+    </div>
+  </div>
+</div>
+
+<div class="split-workbench">
+  <!-- Left Column: Upload / Image Preview -->
+  <div class="column-stack">
+    <section class="panel" aria-label="Screenshot Upload Section">
+      <div class="panel-header">
+        <h2 class="panel-title">Upload Screenshot</h2>
+        <span class="status-meta">Drop image or paste from clipboard</span>
+      </div>
+      <div class="panel-body">
+        <div class="dropzone" id="ocr-dropzone" tabindex="0" role="button" aria-label="Drop screenshot image here or click to select file">
+          <input type="file" id="ocr-file-input" accept="image/png, image/jpeg, image/webp" hidden />
+          <div id="dropzone-content">
+            <div class="dropzone-icon" aria-hidden="true">
+              <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="3" y="3" width="18" height="18" rx="2" ry="2"/>
+                <circle cx="8.5" cy="8.5" r="1.5"/>
+                <polyline points="21 15 16 10 5 21"/>
+              </svg>
+            </div>
+            <strong id="ocr-drop-title" class="dropzone-title">Drop your screenshot here, or click to browse</strong>
+            <span class="dropzone-hint">Supports Twitter/X, Instagram, YouTube, Reddit &amp; chat screenshots (Ctrl+V to paste)</span>
+          </div>
+
+          <!-- Image Preview Area inside Dropzone -->
+          <div class="image-preview-stage" id="image-preview-stage" hidden>
+            <img id="preview-img" src="" alt="Screenshot preview" />
+            <div class="preview-overlay-actions">
+              <span id="preview-filename" class="preview-filename">image.png</span>
+              <button type="button" class="btn btn-secondary btn-sm" id="change-image-btn">Change image</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="form-action-row between" style="margin-top: 18px;">
+          <button type="button" class="btn btn-secondary" id="ocr-clear-btn" disabled>Clear</button>
+          <button type="button" class="btn btn-primary" id="ocr-run-btn" disabled>
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="11" cy="11" r="8"/>
+              <line x1="21" y1="21" x2="16.65" y2="16.65"/>
+            </svg>
+            <span>Extract &amp; Detect</span>
+          </button>
+        </div>
+
+        <!-- Banner Alert Area -->
+        <div class="alert alert-error" id="ocr-status-alert" hidden></div>
+      </div>
+    </section>
+
+    <!-- Extracted Text Block (Editable) -->
+    <section class="panel" id="extracted-text-panel" aria-label="Extracted Text Inspection" hidden>
+      <div class="panel-header">
+        <h2 class="panel-title">Extracted Text (OCR)</h2>
+        <span class="status-meta" id="ocr-token-count">0 characters</span>
+      </div>
+      <div class="panel-body">
+        <label for="extracted-text-area" class="sr">Extracted comment text</label>
+        <textarea id="extracted-text-area" rows="4" placeholder="Extracted text from screenshot will appear here..."></textarea>
+        <div class="form-action-row between" style="margin-top: 14px;">
+          <span class="text-caption">You can edit the OCR extracted text and re-classify instantly.</span>
+          <button type="button" class="btn btn-secondary btn-sm" id="reanalyze-btn">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M21.5 2v6h-6M21.34 15.57a10 10 0 1 1-.57-8.38l5.67-5.67"/>
+            </svg>
+            <span>Re-evaluate Text</span>
+          </button>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <!-- Right Column: Detection Results -->
+  <aside class="column-stack">
+    <section class="panel" id="ocr-result-panel" aria-label="Analysis Results">
+      <div class="panel-header">
+        <h2 class="panel-title">Moderation Verdict</h2>
+        <span class="status-meta" id="verdict-time">Ready</span>
+      </div>
+
+      <div class="result-area" id="ocr-result-area" data-state="idle">
+        <!-- Empty Placeholder -->
+        <div class="empty-placeholder" id="ocr-empty-state">
+          <div class="empty-icon-box" aria-hidden="true">
+            <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>
+              <line x1="9" y1="10" x2="15" y2="10"/>
+              <line x1="12" y1="7" x2="12" y2="13"/>
+            </svg>
+          </div>
+          <h3 class="empty-headline">No image analyzed yet</h3>
+          <p class="empty-text">Upload a social media screenshot on the left to extract text and evaluate cyberbullying indicators.</p>
+        </div>
+
+        <!-- Populated Results -->
+        <div id="ocr-results-content" hidden>
+          <!-- Verdict Banner -->
+          <div class="verdict-banner" id="ocr-verdict-banner">
+            <div class="verdict-topline">
+              <span class="badge" id="ocr-verdict-badge">Cyberbullying</span>
+              <span class="confidence-pill" id="ocr-confidence-val">98.4% confidence</span>
+            </div>
+            <h3 class="verdict-title" id="ocr-verdict-title">Flagged for Cyberbullying</h3>
+            <p class="verdict-description" id="ocr-verdict-desc">Classified as targeted harassment.</p>
+          </div>
+
+          <!-- Highlighted Token Influences -->
+          <div class="influence-section" id="ocr-influence-section">
+            <div class="section-subhead">
+              <h4>Key Contributing Tokens</h4>
+              <span class="subhead-meta">SVM Linear Margin</span>
+            </div>
+            <div class="marked-text-box" id="ocr-marked-box"></div>
+          </div>
+
+          <!-- Category Distribution -->
+          <div class="distribution-section">
+            <div class="section-subhead">
+              <h4>Class Distribution</h4>
+              <span class="subhead-meta">Calibrated Softmax</span>
+            </div>
+            <div class="distribution-bars" id="ocr-dist-bars"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </aside>
+</div>
+{% endblock %}

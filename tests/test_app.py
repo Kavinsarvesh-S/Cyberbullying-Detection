@@ -2,6 +2,7 @@ import io
 import os
 import sys
 import unittest
+from unittest.mock import patch
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 import app as cb  # noqa: E402
@@ -41,6 +42,45 @@ class AppTests(unittest.TestCase):
 
     def test_batch_without_file(self):
         self.assertEqual(self.client.post("/api/batch").status_code, 400)
+
+    def test_ocr_analyze_validation(self):
+        self.assertEqual(self.client.post("/api/ocr-analyze").status_code, 400)
+        empty = {"image": (io.BytesIO(b""), "empty.png")}
+        self.assertEqual(
+            self.client.post("/api/ocr-analyze", data=empty, content_type="multipart/form-data").status_code,
+            400,
+        )
+        bad_ext = {"image": (io.BytesIO(b"not-an-image"), "doc.txt")}
+        self.assertEqual(
+            self.client.post("/api/ocr-analyze", data=bad_ext, content_type="multipart/form-data").status_code,
+            400,
+        )
+
+    @patch("app.extract_text_from_bytes", return_value=["Women are terrible at everything, shut up bitch"])
+    def test_ocr_analyze_mocked(self, _mock_ocr):
+        data = {"image": (io.BytesIO(b"fake-png-bytes"), "shot.png")}
+        resp = self.client.post("/api/ocr-analyze", data=data, content_type="multipart/form-data")
+        self.assertEqual(resp.status_code, 200)
+        payload = resp.get_json()
+        self.assertTrue(payload["flagged"])
+        self.assertEqual(payload["lines"], ["Women are terrible at everything, shut up bitch"])
+        self.assertIn("extracted_text", payload)
+
+    @unittest.skipUnless(os.getenv("RUN_OCR_TESTS") == "1", "Set RUN_OCR_TESTS=1 to run real OCR inference test.")
+    def test_ocr_analyze_real_sample(self):
+        sample_path = os.path.join(
+            os.path.dirname(os.path.dirname(os.path.abspath(__file__))),
+            "sample",
+            "ss.png",
+        )
+        with open(sample_path, "rb") as f:
+            data = {"image": (io.BytesIO(f.read()), "ss.png")}
+        resp = self.client.post("/api/ocr-analyze", data=data, content_type="multipart/form-data")
+        self.assertEqual(resp.status_code, 200)
+        payload = resp.get_json()
+        self.assertTrue(payload["lines"])
+        self.assertTrue(payload["extracted_text"])
+        self.assertIn("flagged", payload)
 
 
 if __name__ == "__main__":

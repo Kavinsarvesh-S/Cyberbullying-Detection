@@ -7,5 +7,10 @@ __pycache__/
 .env
 .DS_Store
 backups/
+bak/
+data/
+models/ocr/
+models/cyberbullying_modelv*.pkl
+models/tfidf_vectorizerv*.pkl
 .agents/
 

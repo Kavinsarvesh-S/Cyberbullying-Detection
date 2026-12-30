@@ -3,3 +3,6 @@ numpy
 scikit-learn==1.6.1
 joblib
 nltk
+easyocr
+opencv-python-headless>=4.8.0
+pillow

@@ -53,8 +53,8 @@
           <article class="flow-stage">
             <div class="stage-badge">Stage 3</div>
             <div class="stage-content">
-              <h3 class="stage-title">Linear SVM Classification</h3>
-              <p class="stage-desc">A multi-class Support Vector Classifier (<code>LinearSVC</code>) computes signed geometric distances to class-separating hyperplanes: \(s_k = \mathbf{w}_k^T \mathbf{x} + b_k\). The maximum margin determines the predicted category, optimized for high precision on sparse text&nbsp;data.</p>
+              <h3 class="stage-title">Two-Stage + Checkpoint Classification</h3>
+              <p class="stage-desc"><strong>Stage 1</strong> runs a calibrated binary <code>LinearSVC</code> gate (50/50 balanced dataset). Clean messages stop immediately. Flagged messages pass through <strong>Checkpoint 2</strong> (6-class <code>LogisticRegression</code>): if clean probability is <strong>≥ 60%</strong>, the false alarm is rescued back to Clean; otherwise <strong>Stage 2</strong> (5-class <code>LogisticRegression</code>) outputs sharp, undiluted bullying subtype probabilities.</p>
             </div>
           </article>
 
@@ -109,7 +109,7 @@
                   Non-Cyberbullying (Clean)
                 {% elif c == 'gender_sexism' or c == 'sexism' or c == 'gender' %}
                   Sexism / Gender Harassment
-                {% elif c == 'racism_ethnicity' or c == 'racism' or c == 'ethnicity' %}
+                {% elif c in ['racism_ethnicity', 'ethnicity_racism', 'racism', 'ethnicity'] %}
                   Racism / Ethnic Harassment
                 {% elif c == 'religion' %}
                   Religious Harassment
@@ -136,7 +136,7 @@
         <h2 class="panel-title">Confidence Scores</h2>
       </div>
       <div class="panel-body">
-        <p class="sidebar-text">Support Vector Machines optimize geometric decision margins rather than probabilities. The confidence percentages displayed across this interface are produced by applying a normalized softmax transformation to the raw margin scores, serving as relative proximity metrics rather than absolute Bayesian&nbsp;probabilities.</p>
+        <p class="sidebar-text">Stage 1 uses Platt/sigmoid calibration over <code>LinearSVC</code> margins to output binary detection confidence, while Stage 2 uses multinomial <code>LogisticRegression</code> to compute calibrated subtype probabilities across all five bullying categories.</p>
       </div>
     </section>
 

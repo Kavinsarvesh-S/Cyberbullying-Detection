@@ -5,17 +5,21 @@ A Flask web application that uses Machine Learning and NLP to detect cyberbullyi
 ## Features
 - **Analyse page:** paste a message, get the verdict, per-category scores and a marked-up copy of the message showing which words pushed the model hardest
 - **Batch page:** upload a CSV (up to 2,000 rows), filter flagged rows, download the results as CSV
+- **Image Analysis page:** upload a screenshot (`PNG`, `JPG`, `WEBP`), extract text with EasyOCR, and run cyberbullying detection
+- **Evaluation page:** view precision, recall, F1-score, and confusion matrix plots
 - **About page:** pipeline, model details and limitations
-- **REST API:** `/api/analyze`, `/api/batch`, `/api/model-info`, `/api/health`
+- **REST API:** `/api/analyze`, `/api/batch`, `/api/ocr-analyze`, `/api/model-info`, `/api/health`
 - Recent checks saved in the browser, responsive layout, light and dark mode, keyboard accessible
 - Unit tests for the backend
 
 ## Project Structure
 ```
 Cyberbullying_Detection/
-├── app.py                    # Flask app: preprocessing, prediction, explanation, API
+├── app.py                    # Flask app: preprocessing, prediction, EasyOCR, API
+├── run.bat                   # Windows one-click launcher
 ├── requirements.txt
 ├── README.md
+├── DESIGN.md
 ├── models/
 │   ├── cyberbullying_model.pkl   # Trained LinearSVC (classes: none, racism, sexism)
 │   └── tfidf_vectorizer.pkl      # Fitted TF-IDF vectorizer
@@ -23,11 +27,19 @@ Cyberbullying_Detection/
 │   ├── base.html             # Shared layout and navigation
 │   ├── index.html            # Analyse page
 │   ├── batch.html            # CSV upload page
+│   ├── image_analysis.html   # Screenshot EasyOCR analysis page
+│   ├── evaluation.html       # Model evaluation charts page
 │   └── about.html            # Pipeline and limitations
 ├── static/
 │   ├── style.css
 │   ├── app.js                # Front-end logic (fetch, rendering, history, CSV download)
-│   └── sample_batch.csv      # Example file for the batch page
+│   ├── sample_batch.csv      # Example file for the batch page
+│   └── images/               # Evaluation plots (precision, recall, f1-score, confusion-matrix)
+├── sample/
+│   └── ss.png                # Sample screenshot for EasyOCR testing
+├── docs/                     # Reports, templates, basepaper, and export scripts
+│   └── scripts/
+├── presentation/             # Slide deck and builder script
 └── tests/
     └── test_app.py
 ```

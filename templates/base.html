@@ -44,7 +44,9 @@
 
       <nav class="main-nav" aria-label="Main Navigation">
         <a href="{{ url_for('index') }}" class="nav-link" {% if page == 'analyse' %}aria-current="page"{% endif %}>Analyze</a>
+        <a href="{{ url_for('image_analysis') }}" class="nav-link" {% if page == 'image' %}aria-current="page"{% endif %}>Screenshot OCR</a>
         <a href="{{ url_for('batch') }}" class="nav-link" {% if page == 'batch' %}aria-current="page"{% endif %}>Batch Analysis</a>
+        <a href="{{ url_for('evaluation') }}" class="nav-link" {% if page == 'evaluation' %}aria-current="page"{% endif %}>Evaluation &amp; Curves</a>
         <a href="{{ url_for('about') }}" class="nav-link" {% if page == 'about' %}aria-current="page"{% endif %}>About the Model</a>
       </nav>
 
